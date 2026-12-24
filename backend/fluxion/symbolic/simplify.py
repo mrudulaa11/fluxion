@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 from typing import Optional
 
-from ..ast import BinOp, Call, Expr, Neg, Num, Var
+from ..ast import BinOp, Call, Deriv, Expr, Neg, Num, Var
 
 _FOLD_FUNCS = {
     "sin": math.sin,
@@ -168,7 +168,7 @@ def _rewrite_binop(e: BinOp) -> Expr:
 
 def _pass(e: Expr) -> Expr:
     """One bottom-up rewriting pass."""
-    if isinstance(e, (Num, Var)):
+    if isinstance(e, (Num, Var, Deriv)):
         return e
     if isinstance(e, Neg):
         return _rewrite_neg(Neg(_pass(e.operand)))

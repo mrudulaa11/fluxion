@@ -30,7 +30,7 @@ from typing import Callable, Sequence
 
 import numpy as np
 
-from .ast import BinOp, Call, Expr, Neg, Num, Var
+from .ast import BinOp, Call, Deriv, Expr, Neg, Num, Var
 
 
 class CodegenError(Exception):
@@ -67,6 +67,9 @@ def _gen(e: Expr, argnames: dict) -> str:
         if e.name in CONSTANTS:
             return CONSTANTS[e.name]
         raise CodegenError(f"unknown name `{e.name}`")
+
+    if isinstance(e, Deriv):
+        raise CodegenError("spatial derivatives must be discretized before code generation")
 
     if isinstance(e, Neg):
         return f"(-{_gen(e.operand, argnames)})"

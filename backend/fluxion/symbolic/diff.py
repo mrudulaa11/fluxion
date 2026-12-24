@@ -16,7 +16,7 @@ derivative(expr, var) to get the simplified version.
 """
 from __future__ import annotations
 
-from ..ast import BinOp, Call, Expr, Neg, Num, Var
+from ..ast import BinOp, Call, Deriv, Expr, Neg, Num, Var
 from .simplify import simplify
 
 
@@ -30,6 +30,8 @@ def depends_on(expr: Expr, var: str) -> bool:
         return False
     if isinstance(expr, Var):
         return expr.name == var
+    if isinstance(expr, Deriv):
+        return expr.var == var
     if isinstance(expr, Neg):
         return depends_on(expr.operand, var)
     if isinstance(expr, Call):
@@ -89,6 +91,9 @@ def diff(expr: Expr, var: str) -> Expr:
 
     if isinstance(expr, Var):
         return Num(1.0) if expr.name == var else Num(0.0)
+
+    if isinstance(expr, Deriv):
+        raise DiffError(f"cannot differentiate the spatial derivative `{expr.var}_...` yet")
 
     if isinstance(expr, Neg):
         return Neg(diff(expr.operand, var))

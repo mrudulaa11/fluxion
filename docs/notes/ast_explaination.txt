@@ -1,0 +1,5 @@
+AST= abstract syyntax tree
+this tree tells us exactly how the expression should be interpreted
+if you only store the original expression as a string, every operation would have to understand and manipulate strings,
+but with an ast all the infromation would be already organised, and you ccan directly access the operator node(e.g multiplication)
+and work with it. Think of AST as a mathematical expression converted into a structured python object

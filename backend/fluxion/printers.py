@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from .ast import BinOp, Call, Expr, Neg, Num, Var
+from .ast import BinOp, Call, Deriv, Expr, Neg, Num, Var
 
 # Precedence levels. They mirror the parser's binding powers. Atoms (numbers,
 # names, calls) never need parentheses.
@@ -35,6 +35,11 @@ def _prec(e: Expr) -> int:
     return ATOM_PREC
 
 
+def _deriv_letters(e: Deriv) -> str:
+    """u_xx -> "xx", u_xy -> "xy" (axes in alphabetical order)."""
+    return "".join(axis * order for axis, order in e.orders)
+
+
 def _text_child(e: Expr, min_prec: int) -> str:
     """Text for a child, wrapped in parentheses if it binds too loosely."""
     s = to_text(e)
@@ -47,6 +52,8 @@ def to_text(e: Expr) -> str:
         return _num_text(e.value)
     if isinstance(e, Var):
         return e.name
+    if isinstance(e, Deriv):
+        return f"{e.var}_{_deriv_letters(e)}"
     if isinstance(e, Neg):
         # the operand must bind tighter than unary minus: -(a+b), -(-x), -x^2
         return "-" + _text_child(e.operand, NEG_PREC + 1)
@@ -131,6 +138,8 @@ def to_latex(e: Expr) -> str:
         return _latex_num(e.value)
     if isinstance(e, Var):
         return _latex_var(e.name)
+    if isinstance(e, Deriv):
+        return f"{_latex_symbol(e.var)}_{{{_deriv_letters(e)}}}"
     if isinstance(e, Neg):
         return "-" + _latex_child(e.operand, NEG_PREC + 1)
     if isinstance(e, Call):
